@@ -1,0 +1,9 @@
+<?php
+require_once __DIR__.'/includes/bootstrap.php';require_login();$error='';
+$departments=['Innere Medizin','Chirurgie','Kardiologie','Neurologie','Orthopädie','Gynäkologie','Kinder- und Jugendmedizin','Radiologie','Onkologie','Urologie','Andere Anfrage'];
+if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$department=$_POST['department']??'';$date=$_POST['appointment_date']??'';$reason=trim($_POST['reason']??'');
+ if(!in_array($department,$departments,true)||!preg_match('/^\d{4}-\d{2}-\d{2}$/',$date)||$date<date('Y-m-d'))$error='Bitte wählen Sie einen gültigen Fachbereich und ein zukünftiges Datum.';
+ else{$q=db()->prepare("INSERT INTO appointments(patient_id,department,appointment_date,reason,status) VALUES(?,?,?,?,'pending')");$q->execute([current_user()['id'],$department,$date,$reason]);flash('Ihre Terminanfrage wurde gespeichert. Sie ist noch nicht bestätigt.');redirect('/dashboard.php');}}
+$page_title='Termin buchen';require __DIR__.'/includes/header.php'; ?>
+<div class="box"><h2>Terminanfrage</h2><?php if($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?><form class="form" method="post"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><label>Fachbereich<select name="department" required><option value="">Bitte auswählen</option><?php foreach($departments as $d): ?><option><?= e($d) ?></option><?php endforeach; ?></select></label><label>Wunschdatum<input type="date" name="appointment_date" min="<?= date('Y-m-d') ?>" required></label><label>Nachricht (keine medizinischen Details eingeben)<textarea name="reason" maxlength="1000" placeholder="Kurzer organisatorischer Hinweis"></textarea></label><button class="btn">Anfrage senden</button></form><p class="muted">Eine Anfrage ist erst nach Bestätigung durch das Krankenhaus verbindlich. Nicht für Notfälle verwenden.</p></div>
+<?php require __DIR__.'/includes/footer.php'; ?>
