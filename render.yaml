@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: charite-hospital
+    runtime: docker
+    plan: free
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: charite-db
+          property: connectionString
+      - key: APP_TIMEZONE
+        value: Europe/Berlin
+
+databases:
+  - name: charite-db
+    plan: free
+    databaseName: charite_hospital
+    user: charite

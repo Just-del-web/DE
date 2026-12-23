@@ -1,0 +1,8 @@
+.git
+.gitignore
+README_DE.txt
+Dockerfile
+docker-compose.yml
+docker-entrypoint.sh
+render.yaml
+.env
