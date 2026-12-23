@@ -27,6 +27,12 @@ function db(): PDO {
 
         if ($driver === 'pgsql') {
             $dsn = "pgsql:host={$host};port={$port};dbname={$name}";
+            if (!empty($parts['query'])) {
+                parse_str($parts['query'], $queryParams);
+                if (!empty($queryParams['sslmode'])) {
+                    $dsn .= ';sslmode=' . $queryParams['sslmode'];
+                }
+            }
         } else {
             $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
         }
