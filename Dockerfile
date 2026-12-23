@@ -19,9 +19,10 @@ COPY . /var/www/html/
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
     && chmod +x /usr/local/bin/docker-entrypoint.sh \
-    && chown -R www-data:www-data /var/www/html
+    && chown -R www-data:www-data /var/www/html \
+    && chmod -R a+rwX /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf /var/run/apache2 /var/lock/apache2 /var/log/apache2
 
-EXPOSE 80
+EXPOSE 7860
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["apache2-foreground"]
